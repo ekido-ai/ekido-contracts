@@ -1,6 +1,6 @@
 # ProofAnchor: specification
 
-Ticket: ekido-ai/ekido-internal#58 (A8). Status: spec written before the code; tests in `test/ProofAnchor.t.sol` are written from this page.
+Ticket: ekido-ai/ekido-internal#58 (A8). Status: implemented in `src/ProofAnchor.sol`, tested in `test/ProofAnchor.t.sol`, and deployed on Base Sepolia on 20 Nov 2026 (`0x106Fca32CCf05Dd965B1274E9F2D3B650dDE7115`; see [`../README.md`](../README.md)). Nothing anchors to it yet.
 
 ## Purpose
 

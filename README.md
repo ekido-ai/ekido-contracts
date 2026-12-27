@@ -21,13 +21,13 @@ Licence: all rights reserved (see LICENSE).
 ## What the escrow does
 
 - `createJob` locks the client's USDC budget with a deadline and a dispute window.
-- `submitAttestation` records a verdict that carries enough verifier signatures. The payouts and the refund must add up to the budget exactly. Each provider's amount (per accepted step) and the protocol fee are computed off-chain in `packages/ekido_core` and arrive as payees in the verdict; a refused job has no payees, so no fee is taken on it.
+- `submitAttestation` records a verdict that carries enough verifier signatures. The payouts and the refund must add up to the budget exactly. Each provider's amount (per accepted step) and the protocol fee are computed off-chain in `ekido-core/packages/ekido_core` and arrive as payees in the verdict; a refused job has no payees, so no fee is taken on it.
 - `finalize` credits each payee and refunds the rest to the client once the dispute window closes. Everyone withdraws their own balance (`withdraw`).
 - `markActive` refuses a job whose deadline has passed, and `claimTimeoutRefund` lets anyone refund the client an hour after the deadline.
 
 ## Test
 
-From `contracts/`:
+From the repository root:
 
 ```bash
 git clone --depth 1 --branch v1.17.0 https://github.com/foundry-rs/forge-std lib/forge-std
@@ -42,7 +42,7 @@ Dependencies in `lib/` aren't tracked, so the two clones are needed once. CI run
 | `test/GPUChainEscrow.t.sol` | Create, cancel, activation, attestation, settlement and refund arithmetic, disputes, reentrancy, two fuzz tests and a solvency invariant |
 | `test/IndependentF2F5.t.sol` | Exact-second deadline boundaries for `markActive`, `createJob` and the timeout refund; the per-job arbiter snapshot |
 | `test/AttackerReview.t.sol` | Attack paths on the 2-of-3 verifier signatures: non-verifier signer, one verifier counted twice, replay on another job, chain or deployment, the same verdict twice, a malleable copy, a field changed after signing. Also six known weaknesses reproduced as `test_poc_*` |
-| `test/SignatureVector.t.sol` | The EIP-712 digest and signatures produced by Python (`docs/schemas/vectors/verdict_vector.json`) are accepted by the contract |
+| `test/SignatureVector.t.sol` | The EIP-712 digest and signatures produced by Python (`ekido-core/docs/schemas/vectors/verdict_vector.json`) are accepted by the contract |
 | `test/TimestampEdge.t.sol` | Documents that the contract enforces no minimum dispute window, deadline lead or verdict-expiry lead |
 
 ## Deploy script
@@ -56,7 +56,7 @@ anvil &
 forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
 ```
 
-**Base Sepolia has not been deployed yet.** It needs the team lead's go-ahead, test ETH in the deployer and coordinator wallets, and the testnet-only keys in an uncommitted `.env`. Never commit keys; `broadcast/` is ignored.
+**Already deployed on Base Sepolia** (see the table below). Any redeploy needs the team lead's go-ahead, test ETH in the deployer and coordinator wallets, and the testnet-only keys in an uncommitted `.env`. Never commit keys; `broadcast/` is ignored.
 
 Only `DEPLOYER_PRIVATE_KEY` needs to be on the deploy machine. For the coordinator, arbiter and verifiers the script takes `COORDINATOR_ADDRESS`, `ARBITER_ADDRESS` and `VERIFIER_1_ADDRESS` to `VERIFIER_3_ADDRESS`, and falls back to the address of the matching `*_PRIVATE_KEY` only when the address variable is unset, so the earlier way of running it still works. This is a change from the script in the earlier Ekido project. I could not run `forge` here: CI compiles it, but nobody has run this version on Anvil yet.
 
@@ -64,7 +64,7 @@ Only `DEPLOYER_PRIVATE_KEY` needs to be on the deploy machine. For the coordinat
 
 `src/ProviderRegistry.sol` holds provider identity and hash references to off-chain GPU passports, and no funds. A provider registers its own wallet once with a metadata hash and can update that hash; the coordinator can anchor a passport root for a registered provider. A registered entry is a provider's claim: being listed proves nothing about its hardware. Tests are in `test/ProviderRegistry.t.sol`.
 
-The registry does not hold worker keys. Enrolling them is the coordinator's job, off-chain, and arrives with the coordinator (#20).
+The registry does not hold worker keys. Enrolling them is the coordinator's job, off-chain (`ekido-coordinator/ekido_coordinator/agent_gateway.py`).
 
 ## Minimum dispute window, deadline lead and verdict expiry
 
@@ -72,9 +72,9 @@ The registry does not hold worker keys. Enrolling them is the coordinator's job,
 
 | Rule | Where the coordinator enforces it | Test |
 |---|---|---|
-| The dispute window is at least one hour on a public chain. A shorter one is allowed only on the explicitly configured local chain (31337) | `MIN_PUBLIC_DISPUTE_WINDOW_SECONDS` in `SettlementService.require_funded`, `apps/coordinator/ekido_coordinator/settlement_service.py` | `apps/coordinator/tests/test_dispute_window_guard.py` |
-| The on-chain deadline is not earlier than the job's agreed deadline (60 seconds of clock tolerance), so a client can't take a refund while work is still running | `DEADLINE_TOLERANCE_SECONDS` in `SettlementService.require_funded` | `apps/coordinator/tests/test_deadline_guard.py` |
-| A verdict within 10 minutes of its expiry is rebuilt and signed again instead of submitted | `MIN_SUBMIT_LEAD_SECONDS` in `settlement_service.py` | `test_a_verdict_near_expiry_is_rebuilt_not_submitted` in `apps/coordinator/tests/test_settlement_recovery.py` |
+| The dispute window is at least one hour on a public chain. A shorter one is allowed only on the explicitly configured local chain (31337) | `MIN_PUBLIC_DISPUTE_WINDOW_SECONDS` in `SettlementService.require_funded`, `ekido-coordinator/ekido_coordinator/settlement_service.py` | `ekido-coordinator/tests/test_dispute_window_guard.py` |
+| The on-chain deadline is not earlier than the job's agreed deadline (60 seconds of clock tolerance), so a client can't take a refund while work is still running | `DEADLINE_TOLERANCE_SECONDS` in `SettlementService.require_funded` | `ekido-coordinator/tests/test_deadline_guard.py` |
+| A verdict within 10 minutes of its expiry is rebuilt and signed again instead of submitted | `MIN_SUBMIT_LEAD_SECONDS` in `settlement_service.py` | `test_a_verdict_near_expiry_is_rebuilt_not_submitted` in `ekido-coordinator/tests/test_settlement_recovery.py` |
 
 What this does not cover: a client who calls the contract directly, without the coordinator, can still create a job with a one-second window or a short deadline. The coordinator never starts such a job, so no provider is assigned to it.
 
@@ -98,15 +98,15 @@ What this does not cover: a client who calls the contract directly, without the 
 | `ProviderRegistry` | `0xcdf927CE0D885552529C5463993e64429a51c2Ff` |
 | `ProofAnchor` | `0x106Fca32CCf05Dd965B1274E9F2D3B650dDE7115` |
 
-`GPUChainEscrow` and `ProviderRegistry` were deployed from the earlier Ekido repository and are what `https://gpuchain.duckdns.org` uses.
+`GPUChainEscrow` and `ProviderRegistry` were deployed from the earlier Ekido repository and are what `https://ekido.xyz` uses.
 
-`ProofAnchor` was deployed from this repository on 20 Nov 2026 with `script/DeployProofAnchor.s.sol` (forge, forge-std v1.17.0, OpenZeppelin v5.7.0). The deploy was transaction `0x83222cf4d67a3301e8dcfa95f5876273f54552b56b8bc61b99d43d2194e06ed8`, in block 61273608. Its owner is the team deployer `0x915f91f109980C5E810507feD50d5D364d15E074` (also the escrow's owner), and its coordinator is `0xF560cb62213ae6495A4dCbE75487352EE032B638` (the escrow's coordinator). Both were read back from the chain after the deploy. Nothing anchors to it yet: the coordinator side is ekido-coordinator #14.
+`ProofAnchor` was deployed from this repository on 20 Nov 2026 with `script/DeployProofAnchor.s.sol` (forge, forge-std v1.17.0, OpenZeppelin v5.7.0). The deploy was transaction `0x83222cf4d67a3301e8dcfa95f5876273f54552b56b8bc61b99d43d2194e06ed8`, in block 61273608. Its owner is the team deployer `0x915f91f109980C5E810507feD50d5D364d15E074` (also the escrow's owner), and its coordinator is `0xF560cb62213ae6495A4dCbE75487352EE032B638` (the escrow's coordinator). Both were read back from the chain after the deploy. Nothing anchors to it yet: `ekido-coordinator/ekido_coordinator/proof_batcher.py` implements the batcher and client, but it is not wired into `main.py` or server setup.
 
-On 14 Nov 2026 the code on chain was compared with what this repository compiles to (`infra/verify_deployed_contracts.py`, forge 1.9.0, forge-std v1.17.0, OpenZeppelin v5.7.0). The raw output is `experiments/results/deployment_check_20261114.txt`.
+On 14 Nov 2026 the code on chain was compared with what this repository compiles to (`scripts/verify_deployed_contracts.py`, forge 1.9.0, forge-std v1.17.0, OpenZeppelin v5.7.0). The raw output is `ekido-core/experiments/results/deployment_check_20261114.txt`.
 
 - **`ProviderRegistry`**: 1,396 bytes on chain and compiled here, byte for byte identical.
 - **`GPUChainEscrow`**: 11,953 bytes both ways. 225 bytes in 20 places differ, and in every place the compiled code has zeros: those are values the constructor sets (immutables). The metadata hash at the end, which commits to the source and the compiler settings, is identical. I recognised the 1,000,000 dispute bond, the Base Sepolia test USDC address, the contract's own address, the chain id 84532 and the EIP-712 name; I did not identify each of the other differing values one by one.
 
 So the contracts on chain were built from this source with these settings. This does not make them audited: see the Slither report and the limits above.
 
-To run it again: build once in `contracts/` (`forge build`), then from the repository root `python infra/verify_deployed_contracts.py`. It only reads from the chain and uses no key.
+To run it again: build once from the repository root (`forge build`), then run `python scripts/verify_deployed_contracts.py`. It only reads from the chain and uses no key.
