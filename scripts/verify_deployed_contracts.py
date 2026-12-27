@@ -1,8 +1,8 @@
 """Check that the contracts deployed on Base Sepolia are what this repository compiles to.
 
-Run from the repository root after the libraries are in place (see contracts/README.md):
+Run from the repository root after the libraries are in place (see README.md):
 
-    python infra/verify_deployed_contracts.py
+    python scripts/verify_deployed_contracts.py
 
 It asks `forge inspect` for each contract's runtime bytecode, reads the deployed code from the chain, and compares
 them byte by byte. Values set in the constructor (immutables) are zeros in the compiled code and filled in at
@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 RPCS = ["https://base-sepolia-rpc.publicnode.com", "https://sepolia.base.org"]
-CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
+CONTRACTS = Path(__file__).resolve().parents[1]
 TARGETS = {
     "GPUChainEscrow": "0x1BF65f755457a92850009c88AFb337Ec57745a22",
     "ProviderRegistry": "0xcdf927CE0D885552529C5463993e64429a51c2Ff",
