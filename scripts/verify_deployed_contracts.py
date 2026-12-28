@@ -25,6 +25,7 @@ CONTRACTS = Path(__file__).resolve().parents[1]
 TARGETS = {
     "GPUChainEscrow": "0x1BF65f755457a92850009c88AFb337Ec57745a22",
     "ProviderRegistry": "0xcdf927CE0D885552529C5463993e64429a51c2Ff",
+    "ProofAnchor": "0x106Fca32CCf05Dd965B1274E9F2D3B650dDE7115",
 }
 METADATA_BYTES = 53  # the CBOR tail solc appends: the metadata hash and the compiler version
 
