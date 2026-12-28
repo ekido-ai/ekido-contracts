@@ -10,7 +10,7 @@ Static analysis of `contracts/src/` with every finding triaged. **This is not an
 | Tool | Slither 0.11.6 |
 | Compiler | solc 0.8.33 via forge 1.5.1-stable, optimizer on, 200 runs |
 | Libraries | OpenZeppelin Contracts v5.7.0, forge-std v1.17.0 |
-| Scope | `src/GPUChainEscrow.sol`, `src/ProviderRegistry.sol`, `src/MockUSDC.sol` |
+| Scope | `src/GPUChainEscrow.sol`, `src/ProviderRegistry.sol`, `src/MockUSDC.sol` (later addition `src/ProofAnchor.sol` is checked continuously by the CI `Slither` job via `check_slither.py`, with no triaged exceptions) |
 | Command | `slither . --filter-paths "lib/|test/|script/"` from `contracts/` |
 
 The raw output is in [`slither-output.txt`](slither-output.txt). The line numbers in it are as Slither printed them on a Windows checkout and can be a few lines off from the file on GitHub; the function names are exact.
