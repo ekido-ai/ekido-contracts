@@ -462,6 +462,15 @@ contract AttestationTest is EscrowTestBase {
         three[2] = arbiter;
         vm.expectRevert(GPUChainEscrow.BadVerifierSet.selector);
         escrow.setVerifiers(three, 1);
+        address[] memory four = new address[](4);
+        four[0] = stranger;
+        four[1] = coordinator;
+        four[2] = arbiter;
+        four[3] = owner;
+        vm.expectRevert(GPUChainEscrow.BadVerifierSet.selector);
+        escrow.setVerifiers(four, 2);
+        escrow.setVerifiers(four, 3); // More than half is accepted.
+        assertEq(escrow.quorumOf(escrow.currentVerifierSet()), 3);
         vm.stopPrank();
     }
 }
