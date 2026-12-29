@@ -4,8 +4,8 @@ Run from the repository root after the libraries are in place (see README.md):
 
     python scripts/verify_deployed_contracts.py
 
-Each contract is compiled from the commit it was deployed from, not from the current source: the metadata hash covers
-every byte of the source, so even a changed licence line gives a different build. When a contract is deployed again,
+Each contract is compiled from the commit it was deployed from, with the compiler version named in the deployed code.
+The metadata hash covers every byte of the source, so even a changed licence line gives a different build. When a contract is deployed again,
 change its address and its commit together. This needs the full git history.
 
 It asks `forge inspect` for each contract's runtime bytecode, reads the deployed code from the chain, and compares
@@ -51,14 +51,22 @@ def deployed_code(address: str) -> bytes:
     raise SystemExit(f"no RPC answered: {last}")
 
 
-def compiled_code(name: str, commit: str) -> bytes:
+def compiler_version(code: bytes) -> str:
+    """The Solidity version solc wrote at the end of the deployed code: "solc", 0x43, three version bytes, two length bytes."""
+    if code[-10:-5] != b"solc\x43":
+        raise SystemExit("the deployed code does not name its compiler")
+    return ".".join(str(part) for part in code[-5:-2])
+
+
+def compiled_code(name: str, commit: str, solc: str) -> bytes:
     forge = os.environ.get("FORGE", "forge")
     source = subprocess.run(["git", "-c", "core.autocrlf=false", "archive", commit, "foundry.toml", "src"], cwd=CONTRACTS, capture_output=True, check=True)
     with tempfile.TemporaryDirectory() as folder:
         with tarfile.open(fileobj=BytesIO(source.stdout)) as archive:
             archive.extractall(folder, filter="data")
         shutil.copytree(CONTRACTS / "lib", Path(folder) / "lib", ignore=shutil.ignore_patterns(".git"))
-        out = subprocess.run([forge, "inspect", name, "deployedBytecode"], cwd=folder, capture_output=True, text=True, check=True)
+        out = subprocess.run([forge, "inspect", name, "deployedBytecode"], cwd=folder, capture_output=True, text=True, check=True,
+                             env={**os.environ, "FOUNDRY_SOLC": solc})
     return bytes.fromhex(out.stdout.strip().removeprefix("0x"))
 
 
@@ -73,8 +81,10 @@ def runs(offsets: list[int]) -> list[tuple[int, int]]:
 
 
 def check(name: str, address: str, commit: str) -> bool:
-    chain, local = deployed_code(address), compiled_code(name, commit)
-    print(f"{name} {address}, source at {commit}")
+    chain = deployed_code(address)
+    solc = compiler_version(chain)
+    local = compiled_code(name, commit, solc)
+    print(f"{name} {address}, source at {commit}, solc {solc}")
     print(f"  deployed {len(chain)} bytes, compiled here {len(local)} bytes")
     if len(chain) != len(local):
         print("  RESULT: different length, not the same build")
