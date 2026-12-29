@@ -1,0 +1,31 @@
+name: Deployed check
+
+# Are the contracts on Base Sepolia still the ones this repository was compiled to? Read-only: it uses no key and sends no transaction.
+# Not a required check, because it needs a public RPC to answer.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  pull_request:
+    paths: ["scripts/**", ".github/workflows/deployed-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deployed:
+    name: Deployed bytecode
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the script compiles the commits that were deployed
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+      - name: Fetch libraries
+        run: |
+          git clone --depth 1 --branch v1.17.0 https://github.com/foundry-rs/forge-std lib/forge-std
+          git clone --depth 1 --branch v5.7.0 https://github.com/OpenZeppelin/openzeppelin-contracts lib/openzeppelin-contracts
+      - run: python3 scripts/verify_deployed_contracts.py

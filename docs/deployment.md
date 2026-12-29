@@ -46,12 +46,14 @@ Do not commit `.env` files, private keys, or `broadcast/` artifacts.
 
 ## Comparing deployed bytecode
 
-To compare the compiled bytecode in this repository against what is deployed on Base Sepolia (read-only, no key required):
+To check that the contracts on Base Sepolia are what this repository compiled to when they were deployed (read-only, no key required, needs the full git history):
 
 ```bash
 forge build
 python scripts/verify_deployed_contracts.py
 ```
+
+The script compiles each contract from the commit it was deployed from. When you deploy again, change the address and the commit together in the script. The `Deployed check` workflow runs it every week.
 
 Raw verification output from the check is stored in `ekido-core/experiments/results/deployment_check_20261114.txt`.
 
