@@ -12,7 +12,7 @@ All contracts are unaudited prototypes for testnet use.
 | `ProviderRegistry` | `0xcdf927CE0D885552529C5463993e64429a51c2Ff` |
 | `ProofAnchor` | `0x106Fca32CCf05Dd965B1274E9F2D3B650dDE7115` |
 
-`GPUChainEscrow` keeps its original name because that name is part of its EIP-712 signing domain. `ProofAnchor` is deployed, and the coordinator batcher is not yet wired into live startup.
+`GPUChainEscrow` keeps its original name because that name is part of its EIP-712 signing domain. `ProofAnchor` gets the root of a batch of proofs from the live Coordinator (see "Proofs on the chain" in ekido-infra's RUNBOOK).
 
 ## Local deployment
 
