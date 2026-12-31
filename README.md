@@ -62,7 +62,6 @@ mkdir -p ../docs/schemas/vectors
 curl -fsSL https://raw.githubusercontent.com/ekido-ai/ekido-core/v0.4.0/docs/schemas/vectors/verdict_vector.json -o ../docs/schemas/vectors/verdict_vector.json
 ```
 
-See [`docs/deployment.md`](docs/deployment.md) for Base Sepolia addresses, local Anvil deployment, and bytecode verification.
 
 ## Tests
 
