@@ -48,6 +48,6 @@ jobs:
       - run: pip install slither-analyzer==0.11.6
       - name: Run Slither
         run: slither . --filter-paths "lib/|test/|script/" --json slither.json || true
-      # Fails on any High or Medium result except the triaged false positives in security/slither-report.md.
+      # Fails on any High or Medium result except the triaged false positives listed in security/check_slither.py.
       - name: Fail on new Medium or High results
         run: python security/check_slither.py slither.json

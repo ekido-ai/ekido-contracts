@@ -2,7 +2,7 @@
 
 Usage: python check_slither.py slither.json
 
-The two results below are known false positives, triaged in slither-report.md (#1 and #2). Each is a
+The two results below are known false positives, triaged by the team. Each is a
 local variable that deliberately starts at its default value. They are matched by detector, variable,
 function and contract, so the same detector firing anywhere else still fails the job.
 """
