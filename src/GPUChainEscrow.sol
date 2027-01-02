@@ -409,7 +409,7 @@ contract GPUChainEscrow is EIP712, Ownable, ReentrancyGuard {
 
     function _setVerifiers(address[] memory verifiers, uint256 quorum) private {
         if (verifiers.length == 0 || verifiers.length > MAX_VERIFIERS) revert BadVerifierSet();
-        if (quorum == 0 || quorum > verifiers.length) revert BadVerifierSet();
+        if (quorum == 0 || quorum > verifiers.length || quorum * 2 <= verifiers.length) revert BadVerifierSet();
         uint32 setId = ++currentVerifierSet;
         for (uint256 i; i < verifiers.length; ++i) {
             address verifier = verifiers[i];
